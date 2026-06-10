@@ -24,16 +24,26 @@ window.SS_SCENE = (function () {
   // 真实比例下的半径（以太阳真实半径 696340km 映射到 SUN_VIEW_RADIUS）
   const KM_PER_UNIT = 696340 / SUN_VIEW_RADIUS;
 
-  let texLoader, onProgress;
+  let texLoader, onProgress, maxAnisotropy = 8;
+
+  function configureSurfaceTexture(tex) {
+    if (!tex) return tex;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = maxAnisotropy;
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
 
   function realRadius(p) { return p.radiusKm / KM_PER_UNIT; }
   function viewRadius(p) { return VIEW_RADIUS[p.id] || 2; }
 
   // —— 太阳：核心球 + 多层辉光 sprite ——
   function buildSun(scene) {
-    const g = new THREE.SphereGeometry(SUN_VIEW_RADIUS, 64, 64);
+    const g = new THREE.SphereGeometry(SUN_VIEW_RADIUS, 128, 128);
     const m = new THREE.MeshBasicMaterial({
-      map: texLoader.load(TEX + '2k_sun.jpg', onProgress),
+      map: configureSurfaceTexture(texLoader.load(TEX + '2k_sun.jpg', onProgress)),
     });
     const sun = new THREE.Mesh(g, m);
     sun.name = 'sun';
@@ -79,8 +89,8 @@ window.SS_SCENE = (function () {
 
   // —— 地球昼夜 shader：白天用日图、夜面用夜景灯光图 ——
   function earthMaterial() {
-    const day = texLoader.load(TEX + '2k_earth_daymap.jpg', onProgress);
-    const night = texLoader.load(TEX + '2k_earth_nightmap.jpg', onProgress);
+    const day = configureSurfaceTexture(texLoader.load(TEX + '2k_earth_daymap.jpg', onProgress));
+    const night = configureSurfaceTexture(texLoader.load(TEX + '2k_earth_nightmap.jpg', onProgress));
     return new THREE.ShaderMaterial({
       uniforms: {
         dayTex: { value: day },
@@ -132,7 +142,8 @@ window.SS_SCENE = (function () {
   window.SS_SCENE_API = null; // 占位，后半段在 scene2.js 补全
   return {
     SCENE_AU, SUN_VIEW_RADIUS, VIEW_RADIUS, TEX,
-    realRadius, viewRadius, buildSun, earthMaterial, atmosphere,
+    realRadius, viewRadius, buildSun, earthMaterial, atmosphere, configureSurfaceTexture,
     setLoader: function (l, p) { texLoader = l; onProgress = p; },
+    setMaxAnisotropy: function (n) { maxAnisotropy = n; },
   };
 })();

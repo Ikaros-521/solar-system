@@ -56,7 +56,7 @@
     const canvas = document.getElementById('scene');
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(innerWidth, innerHeight);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2.5));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
@@ -67,22 +67,26 @@
     // 纹理加载器（包裹进度回调）
     const manager = new THREE.LoadingManager();
     const texLoader = new THREE.TextureLoader(manager);
-    // 用 hook 统计：每次 load 调用前 bumpTotal，完成时 onTexLoad
+    S.setLoader(texLoader, null);
+    S.setLoader2(texLoader, null);
+    S.setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
+
+    // file:// 下用内嵌 base64；http(s) 直接读 textures/ 原图（2K，放大更清晰）
+    const useEmbeddedTex = location.protocol === 'file:';
     const origLoad = texLoader.load.bind(texLoader);
     texLoader.load = function (url, onLoad) {
       bumpTotal();
-      // file:// 下 WebGL 无法加载本地图片(CORS tainted canvas)，
-      // 改用 textures.js 里内嵌的 base64 data URL
       const key = url.replace(/^textures\//, '');
-      const src = (window.SS_TEX && window.SS_TEX[key]) ? window.SS_TEX[key] : url;
-      return origLoad(src, (t) => { onTexLoad(); if (onLoad) onLoad(t); },
-        undefined, () => { onTexLoad(); });
+      let src = url;
+      if (useEmbeddedTex && window.SS_TEX && window.SS_TEX[key]) {
+        src = window.SS_TEX[key];
+      }
+      return origLoad(src, (t) => {
+        S.configureSurfaceTexture(t);
+        onTexLoad();
+        if (onLoad) onLoad(t);
+      }, undefined, () => { onTexLoad(); });
     };
-    S.setLoader(texLoader, null);
-    S.setLoader2(texLoader, null);
-    S.maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
-
-    // 微弱环境光，避免暗面纯黑（太阳点光源是主光）
     scene.add(new THREE.AmbientLight(0x404048, 0.35));
 
     // 天体

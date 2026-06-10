@@ -19,15 +19,15 @@
     if (p.id === 'earth') {
       // 地球用昼夜 shader
       mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(r, 64, 64),
+        new THREE.SphereGeometry(r, 128, 128),
         S.earthMaterial()
       );
       spin.add(mesh);
       // 云层
       const clouds = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 1.012, 48, 48),
+        new THREE.SphereGeometry(r * 1.012, 96, 96),
         new THREE.MeshPhongMaterial({
-          map: texLoader.load(TEX + '2k_earth_clouds.jpg', onProgress),
+          map: S.configureSurfaceTexture(texLoader.load(TEX + '2k_earth_clouds.jpg', onProgress)),
           transparent: true, opacity: 0.55, depthWrite: false,
         })
       );
@@ -40,9 +40,9 @@
       moonPivot = new THREE.Group();
       const moonR = r * 0.27;                 // 月球约为地球的 0.273
       const moon = new THREE.Mesh(
-        new THREE.SphereGeometry(moonR, 32, 32),
+        new THREE.SphereGeometry(moonR, 64, 64),
         new THREE.MeshPhongMaterial({
-          map: texLoader.load(TEX + '2k_moon.jpg', onProgress), shininess: 2,
+          map: S.configureSurfaceTexture(texLoader.load(TEX + '2k_moon.jpg', onProgress)), shininess: 2,
         })
       );
       moon.position.set(r * 2.6, 0, 0);       // 夸张轨道半径，便于看清
@@ -51,7 +51,7 @@
       group.add(moonPivot);
     } else {
       const mat = new THREE.MeshPhongMaterial({
-        map: texLoader.load(TEX + p.texture, onProgress),
+        map: S.configureSurfaceTexture(texLoader.load(TEX + p.texture, onProgress)),
         shininess: p.id === 'sun' ? 0 : 8,
       });
       // 气态巨行星给一点自发光，暗部不死黑
@@ -59,7 +59,7 @@
         mat.emissive = new THREE.Color(p.color);
         mat.emissiveIntensity = 0.05;
       }
-      mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 64), mat);
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 128, 128), mat);
       spin.add(mesh);
       // 金星厚大气辉光
       if (p.id === 'venus') spin.add(S.atmosphere(r, 0xffd9a0, 1.04));
@@ -94,7 +94,7 @@
       const u = (radius - inner) / (outer - inner);
       uv.setXY(i, u, 1);
     }
-    const tex = texLoader.load(TEX + '2k_saturn_ring_alpha.png', onProgress);
+    const tex = S.configureSurfaceTexture(texLoader.load(TEX + '2k_saturn_ring_alpha.png', onProgress));
     const mat = new THREE.MeshBasicMaterial({
       map: tex, alphaMap: tex, transparent: true,
       side: THREE.DoubleSide, opacity: 0.95, depthWrite: false,
@@ -147,11 +147,7 @@
 
   // 银河天球：真实全景贴图，线性过滤 + mipmap 避免采样块状感
   function configureSkyTexture(tex) {
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.generateMipmaps = true;
-    tex.anisotropy = S.maxAnisotropy || 8;
-    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    S.configureSurfaceTexture(tex);
   }
 
   function buildMilkyWay() {

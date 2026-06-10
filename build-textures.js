@@ -1,6 +1,6 @@
 /* 把 textures/ 下的图片缩放 + base64 内嵌进 js/textures.js
    解决 file:// 下 WebGL 无法加载本地图片的 CORS 问题（tainted canvas）。
-   缩放是为了控制文件体积——球面贴图 1024 宽足够，天球背景 4096 + 轻微模糊。 */
+   缩放是为了控制 file:// 内嵌体积——行星贴图保留 2K 源分辨率，天球 4096。 */
 const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
@@ -10,19 +10,19 @@ const OUT = path.join(__dirname, 'js', 'textures.js');
 
 // [文件名, 目标宽, 质量]  —— 高度按 2:1 等比
 const jobs = [
-  ['2k_sun.jpg', 1024, 80],
-  ['2k_mercury.jpg', 1024, 80],
-  ['2k_venus_atmosphere.jpg', 1024, 80],
-  ['2k_earth_daymap.jpg', 1024, 82],
-  ['2k_earth_nightmap.jpg', 1024, 80],
-  ['2k_earth_clouds.jpg', 1024, 78],
-  ['2k_moon.jpg', 768, 80],
-  ['2k_mars.jpg', 1024, 80],
-  ['2k_jupiter.jpg', 1024, 82],
-  ['2k_saturn.jpg', 1024, 80],
-  ['2k_uranus.jpg', 1024, 80],
-  ['2k_neptune.jpg', 1024, 80],
-  ['2k_pluto.jpg', 1024, 80],
+  ['2k_sun.jpg', 2048, 88],
+  ['2k_mercury.jpg', 2048, 88],
+  ['2k_venus_atmosphere.jpg', 2048, 88],
+  ['2k_earth_daymap.jpg', 2048, 90],
+  ['2k_earth_nightmap.jpg', 2048, 88],
+  ['2k_earth_clouds.jpg', 2048, 85],
+  ['2k_moon.jpg', 1536, 88],
+  ['2k_mars.jpg', 2048, 88],
+  ['2k_jupiter.jpg', 2048, 90],
+  ['2k_saturn.jpg', 2048, 88],
+  ['2k_uranus.jpg', 2048, 88],
+  ['2k_neptune.jpg', 2048, 88],
+  ['2k_pluto.jpg', 2048, 88],
 ];
 
 (async () => {
@@ -46,11 +46,11 @@ const jobs = [
     map[name] = 'data:image/jpeg;base64,' + buf.toString('base64');
     console.log(name, '->', (buf.length / 1024).toFixed(0) + 'KB');
   }
-  // 土星环 alpha PNG（要保留透明），缩到 1024 宽
+  // 土星环 alpha PNG（要保留透明），缩到 2048 宽
   {
     const name = '2k_saturn_ring_alpha.png';
     const buf = await sharp(path.join(TEX, name))
-      .resize({ width: 1024, withoutEnlargement: true })
+      .resize({ width: 2048, withoutEnlargement: true })
       .png({ compressionLevel: 9 })
       .toBuffer();
     map[name] = 'data:image/png;base64,' + buf.toString('base64');
