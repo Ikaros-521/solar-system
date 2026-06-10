@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>太阳系 · 仿真漫游</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 3D 画布 -->
+  <canvas id="scene"></canvas>
+
+  <!-- 行星名称标签叠加层 -->
+  <div id="labels"></div>
+
+  <!-- 加载屏 -->
+  <div id="loading">
+    <div class="load-inner">
+      <div class="load-mark">
+        <span class="load-orbit"></span>
+        <span class="load-orbit load-orbit-2"></span>
+        <span class="load-core"></span>
+      </div>
+      <div class="load-title">太阳系 · 仿真漫游</div>
+      <div class="load-sub">SOLAR SYSTEM · REAL ORBITAL MECHANICS</div>
+      <div class="load-track"><div id="load-bar"></div></div>
+      <div class="load-foot"><span id="load-pct">0%</span> · 正在载入行星纹理</div>
+    </div>
+  </div>
+
+  <!-- 顶部标题 + 日期 -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-zh">太阳系</div>
+      <div class="brand-en">SOLAR&nbsp;SYSTEM</div>
+    </div>
+    <div class="date-block">
+      <div class="date-label">模拟历元</div>
+      <div id="date-readout">—</div>
+    </div>
+  </header>
+
+  <!-- 行星快捷导航 -->
+  <nav id="planet-nav"></nav>
+
+  <!-- 信息卡 -->
+  <aside id="info-card"></aside>
+
+  <!-- 音乐播放器 -->
+  <section id="music-panel">
+    <div class="music-head">
+      <span class="music-title">星际电台</span>
+      <button id="music-toggle-panel" aria-label="折叠">▾</button>
+    </div>
+    <div class="music-body">
+      <div class="music-search">
+        <input id="music-input" type="text" placeholder="搜索歌曲 / 歌手…" autocomplete="off">
+        <button id="music-search-btn">搜索</button>
+      </div>
+      <div id="music-results" class="music-results"></div>
+      <div id="music-now" class="music-now">
+        <div class="now-art" id="now-art"></div>
+        <div class="now-meta">
+          <div class="now-title" id="now-title">未播放</div>
+          <div class="now-artist" id="now-artist">搜索并选择一首曲目</div>
+          <div class="now-bar"><div class="now-progress" id="now-progress"></div></div>
+        </div>
+        <button id="now-toggle" class="now-toggle">▶</button>
+      </div>
+      <div class="music-hint">播放时 · 流星划过夜空 ✦</div>
+    </div>
+  </section>
+
+  <!-- 控制面板 -->
+  <section id="control-panel">
+    <button id="panel-toggle" aria-label="折叠面板">⚙</button>
+    <div class="panel-body">
+      <div class="panel-head">控制台</div>
+
+      <div class="ctl-group">
+        <label class="ctl-label">时间流速 <span id="speed-val" class="ctl-val">—</span></label>
+        <input id="speed-slider" type="range" min="-100" max="100" value="55" step="1">
+        <div class="ctl-hint">向左倒流 · 中间暂停 · 向右加速</div>
+      </div>
+
+      <div class="ctl-row">
+        <button id="btn-pause" class="ctl-btn">⏸ 暂停</button>
+        <button id="btn-today" class="ctl-btn">回到今天</button>
+      </div>
+
+      <div class="ctl-row">
+        <button id="btn-orbits" class="ctl-btn active">轨道线</button>
+        <button id="btn-labels" class="ctl-btn active">名称标签</button>
+      </div>
+
+      <button id="btn-scale" class="ctl-btn wide">真实比例 · 关</button>
+      <button id="btn-cruise" class="ctl-btn wide">✦ 自动巡航</button>
+
+      <div class="panel-foot">
+        拖拽旋转 · 滚轮缩放 · 点击星球聚焦
+      </div>
+    </div>
+  </section>
+
+  <!-- 脚本：顺序加载，全部用经典 script（file:// 友好） -->
+  <script src="lib/three.min.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/facts.js"></script>
+  <script src="js/orbits.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/scene2.js"></script>
+  <script src="js/meteors.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
