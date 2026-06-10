@@ -195,7 +195,7 @@ window.SS_UI = (function () {
   function projectLabel(id, obj, camera, w, h, showAll) {
     const el = labels[id];
     if (!el) return;
-    if (!showAll && sim.selected !== id) { el.style.display = 'none'; return; }
+    if (!showAll) { el.style.display = 'none'; return; }
     obj.getWorldPosition(_v);
     const dist = camera.position.distanceTo(_v);
     _v.project(camera);
