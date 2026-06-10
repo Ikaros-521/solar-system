@@ -145,15 +145,28 @@
     return mesh;
   }
 
-  // 银河天球：8K 全景贴图贴在大球内壁
+  // 银河天球：真实全景贴图，线性过滤 + mipmap 避免采样块状感
+  function configureSkyTexture(tex) {
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = S.maxAnisotropy || 8;
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+  }
+
   function buildMilkyWay() {
     const geo = new THREE.SphereGeometry(60000, 64, 64);
+    const tex = texLoader.load(TEX + '8k_stars_milky_way.jpg', function (t) {
+      configureSkyTexture(t);
+      if (onProgress) onProgress(t);
+    });
+    configureSkyTexture(tex);
     const mat = new THREE.MeshBasicMaterial({
-      map: texLoader.load(TEX + '8k_stars_milky_way.jpg', onProgress),
+      map: tex,
       side: THREE.BackSide,
+      depthWrite: false,
     });
     const sky = new THREE.Mesh(geo, mat);
-    // 银道面相对黄道约 60°，稍微转一下更自然
     sky.rotation.x = 60 * Math.PI / 180;
     return sky;
   }

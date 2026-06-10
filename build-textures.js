@@ -1,6 +1,6 @@
 /* 把 textures/ 下的图片缩放 + base64 内嵌进 js/textures.js
    解决 file:// 下 WebGL 无法加载本地图片的 CORS 问题（tainted canvas）。
-   缩放是为了控制文件体积——球面贴图 1024 宽足够，天球背景 2048 足够。 */
+   缩放是为了控制文件体积——球面贴图 1024 宽足够，天球背景 4096 + 轻微模糊。 */
 const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
@@ -23,7 +23,6 @@ const jobs = [
   ['2k_uranus.jpg', 1024, 80],
   ['2k_neptune.jpg', 1024, 80],
   ['2k_pluto.jpg', 1024, 80],
-  ['8k_stars_milky_way.jpg', 2048, 72],  // 天球背景，降到 2K
 ];
 
 (async () => {
@@ -32,6 +31,17 @@ const jobs = [
     const buf = await sharp(path.join(TEX, name))
       .resize({ width, withoutEnlargement: true })
       .jpeg({ quality: q })
+      .toBuffer();
+    map[name] = 'data:image/jpeg;base64,' + buf.toString('base64');
+    console.log(name, '->', (buf.length / 1024).toFixed(0) + 'KB');
+  }
+  // 银河天球：4K + 轻微模糊，抹平 JPEG 块状伪影，保留真实银河质感
+  {
+    const name = '8k_stars_milky_way.jpg';
+    const buf = await sharp(path.join(TEX, name))
+      .resize({ width: 4096, withoutEnlargement: true })
+      .blur(0.8)
+      .jpeg({ quality: 90 })
       .toBuffer();
     map[name] = 'data:image/jpeg;base64,' + buf.toString('base64');
     console.log(name, '->', (buf.length / 1024).toFixed(0) + 'KB');

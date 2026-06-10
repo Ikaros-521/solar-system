@@ -80,6 +80,7 @@
     };
     S.setLoader(texLoader, null);
     S.setLoader2(texLoader, null);
+    S.maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
     // 微弱环境光，避免暗面纯黑（太阳点光源是主光）
     scene.add(new THREE.AmbientLight(0x404048, 0.35));
