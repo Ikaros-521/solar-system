@@ -15,6 +15,7 @@ window.SS_CAMERA = function (camera, domElement) {
     tTarget: new THREE.Vector3(0, 0, 0),
     minDist: 18, maxDist: 50000,
     follow: null,                            // 跟随的 group（null=自由）
+    followRadius: 0,                         // 跟随目标半径（用于动态缩放范围）
     followOffset: 30,
     cinematic: false,                        // 特写动画模式
     cineAge: 0,                              // 特写已运行时长
@@ -22,6 +23,21 @@ window.SS_CAMERA = function (camera, domElement) {
 
   let dragging = false, lastX = 0, lastY = 0;
   let vTheta = 0, vPhi = 0;                  // 角速度（惯性）
+
+  // 跟随行星时允许抵近到表面附近；自由视角仍用全局 minDist
+  function distLimits() {
+    if (state.follow && state.followRadius > 0) {
+      return {
+        min: Math.max(state.followRadius * 1.08, 2),
+        max: state.maxDist,
+      };
+    }
+    return { min: state.minDist, max: state.maxDist };
+  }
+  function clampDist(d) {
+    const { min, max } = distLimits();
+    return Math.max(min, Math.min(max, d));
+  }
 
   function onDown(e) {
     dragging = true;
@@ -44,9 +60,8 @@ window.SS_CAMERA = function (camera, domElement) {
 
   function onWheel(e) {
     e.preventDefault();
-    const f = Math.pow(0.95, -e.deltaY * 0.01);
-    state.tDist *= f;
-    state.tDist = Math.max(state.minDist, Math.min(state.maxDist, state.tDist));
+    const f = Math.pow(0.92, -e.deltaY * 0.025);
+    state.tDist = clampDist(state.tDist * f);
   }
 
   // 触屏：单指旋转 / 双指捏合缩放
@@ -75,8 +90,10 @@ window.SS_CAMERA = function (camera, domElement) {
       const d = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY);
-      if (pinchDist) { state.tDist *= pinchDist / d;
-        state.tDist = Math.max(state.minDist, Math.min(state.maxDist, state.tDist)); }
+      if (pinchDist) {
+        const ratio = pinchDist / d;
+        state.tDist = clampDist(state.tDist * Math.pow(ratio, 1.6));
+      }
       pinchDist = d;
     }
   }
@@ -93,20 +110,24 @@ window.SS_CAMERA = function (camera, domElement) {
 
   // 聚焦某个 group：平滑过渡到合适的观察距离
   function focusOn(group, radius) {
+    const same = state.follow === group;
     state.follow = group;
+    state.followRadius = radius;
     state.followOffset = Math.max(radius * 4.5, 14);
-    state.tDist = state.followOffset;
+    if (!same) state.tDist = clampDist(state.followOffset);
   }
   function focusSun() {
     state.follow = null;
+    state.followRadius = 0;
     state.tTarget.set(0, 0, 0);
     state.tDist = 600;
   }
-  function freeFly() { state.follow = null; state.cinematic = false; }
+  function freeFly() { state.follow = null; state.followRadius = 0; state.cinematic = false; }
 
   // 特写动画（小米动态壁纸风）：从深空缓降抵近，持续缓慢环绕 + 俯仰起伏
   function startCinematic(group, radius) {
     state.follow = group;
+    state.followRadius = radius;
     state.cinematic = true;
     state.cineAge = 0;
     const near = Math.max(radius * 3.0, 10);
